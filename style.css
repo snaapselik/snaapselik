@@ -206,3 +206,18 @@ footer .platform-icon{border:0;padding:8px}
 .releases-heading{font-family:var(--display);font-size:24px;margin-bottom:24px}
 .ep-release a:focus-visible{outline:3px solid var(--red);outline-offset:5px}
 @media(max-width:760px){.ep-release{grid-template-columns:1fr;max-width:390px;margin:0 auto 56px}.releases-heading{max-width:390px;margin:0 auto 24px}}
+
+/* White booking section with testimonial beside the form. */
+.contact{background:#fff;color:var(--red)}
+.contact-head{border-bottom-color:rgba(242,45,22,.2)}
+.contact-head h2 span{color:var(--red)}
+.contact-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,90px)}
+.contact-info .booking-quote{background:transparent;color:var(--red);padding:0 0 32px;display:block;width:100%;margin-bottom:20px;border-bottom:1px solid rgba(242,45,22,.25)}
+.contact-info .booking-quote-mark{display:block;color:var(--red);font-size:100px;height:68px}
+.contact-info .booking-quote blockquote .booking-quote-lead{color:var(--red);font-size:clamp(28px,3vw,44px)}
+.contact-info .booking-quote blockquote p{font-size:clamp(15px,1.3vw,18px)}
+.contact-info .email{font-size:clamp(18px,1.8vw,26px)}
+.contact .booking-form input,.contact .booking-form textarea,.contact .booking-form select{border-color:var(--red);box-shadow:4px 4px 0 rgba(242,45,22,.12)}
+.contact .booking-form button{background:var(--red);color:#fff;border-color:var(--red)}
+.contact .form-status.ok,.contact .form-status.error{color:var(--red)}
+@media(max-width:760px){.contact-grid{grid-template-columns:minmax(0,1fr)}}
