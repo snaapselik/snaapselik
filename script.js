@@ -107,64 +107,70 @@ if (form && statusEl) {
   });
 }
 
-// Play loops only while the section is visible. Try sound, then muted autoplay.
+// Start muted reliably; enable sound only from a user gesture.
 const bankoe = document.getElementById('bankoe');
 if (bankoe) {
   const videos = [...bankoe.querySelectorAll('video')];
   const liveVideo = document.getElementById('koningsdag-video');
   const soundButton = bankoe.querySelector('.bankoe-sound');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reducedMotion.matches;
-  let visible = false;
-  let soundAttempted = false;
-  let userStarted = false;
-  const updateSoundButton = () => {
-    soundButton.textContent = liveVideo.muted ? 'GELUID AAN' : 'GELUID UIT';
-    soundButton.setAttribute('aria-label', liveVideo.muted ? 'Geluid aanzetten' : 'Geluid uitzetten');
+  const pending = new WeakSet();
+  const retries = new WeakMap();
+  const updateButton = () => {
+    if (!soundButton || !liveVideo) return;
+    const label = liveVideo.error || liveVideo.paused ? 'VIDEO AFSPELEN' :
+      liveVideo.muted ? 'GELUID AAN' : 'GELUID UIT';
+    soundButton.textContent = label;
+    soundButton.setAttribute('aria-label', label);
   };
-  const shouldPlay = video => visible && !document.hidden && (!paused || (video === liveVideo && userStarted));
-  const loadVideo = video => {
+  const playVideo = async video => {
+    if (document.hidden || pending.has(video)) return;
+    pending.add(video);
+    try {
+      await video.play();
+    } catch (error) {
+      if (error.name === 'NotAllowedError' && !video.muted) {
+        video.muted = true;
+        try { await video.play(); } catch {}
+      }
+    } finally {
+      pending.delete(video);
+      updateButton();
+    }
+  };
+  videos.forEach(video => {
+    video.muted = true;
     const source = video.querySelector('source');
-    if (!source.hasAttribute('src')) {
+    // Also supports pages cached with the old lazy-source markup.
+    if (source && !source.hasAttribute('src')) {
       source.src = source.dataset.src;
       video.load();
     }
-  };
-  const startVideo = async video => {
-    loadVideo(video);
-    if (video === liveVideo && !soundAttempted) {
-      soundAttempted = true;
-      video.muted = false;
-    }
-    try {
-      await video.play();
-    } catch {
-      if (video === liveVideo && !video.muted && shouldPlay(video)) {
-        video.muted = true;
-        try { await video.play(); } catch { /* The sound button allows a manual start. */ }
+    video.addEventListener('canplay', () => {
+      if (video.paused) playVideo(video);
+    });
+    video.addEventListener('error', () => {
+      updateButton();
+      if ((retries.get(video) || 0) < 1) {
+        retries.set(video, 1);
+        setTimeout(() => { video.load(); playVideo(video); }, 1500);
       }
-    }
-    if (!shouldPlay(video)) video.pause();
-    updateSoundButton();
-  };
-  const syncVideos = () => videos.forEach(video => {
-    if (shouldPlay(video)) startVideo(video);
-    else video.pause();
+    });
+    ['playing', 'pause', 'volumechange'].forEach(event =>
+      video.addEventListener(event, updateButton));
+    playVideo(video);
   });
-  soundButton.hidden = false;
-  soundButton.addEventListener('click', () => {
-    loadVideo(liveVideo);
-    soundAttempted = true;
-    userStarted = true;
-    liveVideo.muted = !liveVideo.muted;
-    liveVideo.play().catch(() => { liveVideo.muted = true; updateSoundButton(); });
-    updateSoundButton();
+  if (soundButton && liveVideo) {
+    soundButton.hidden = false;
+    soundButton.addEventListener('click', () => {
+      if (liveVideo.error) liveVideo.load();
+      liveVideo.muted = liveVideo.paused ? false : !liveVideo.muted;
+      playVideo(liveVideo);
+    });
+    updateButton();
+  }
+  // Resume after returning to the tab without pausing on every scroll.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) videos.forEach(playVideo);
   });
-  liveVideo.addEventListener('volumechange', updateSoundButton);
-  reducedMotion.addEventListener('change', event => { paused = event.matches; syncVideos(); });
-  document.addEventListener('visibilitychange', syncVideos);
-  new IntersectionObserver(entries => {
-    visible = entries[0].isIntersecting;
-    syncVideos();
-  }, { threshold: 0 }).observe(bankoe);
+  window.addEventListener('pageshow', () => videos.forEach(playVideo));
 }
