@@ -192,6 +192,13 @@ footer .platform-icon{border:0;padding:8px}
 
 #booking-form{scroll-margin-top:85px}
 
+.booking-quote{background:var(--ink);color:var(--paper);padding:clamp(40px,6vw,80px) var(--pad);display:grid;grid-template-columns:clamp(36px,7vw,100px) minmax(0,850px);gap:clamp(16px,3vw,48px);justify-content:center}
+.booking-quote-mark{font-family:var(--display);font-size:clamp(80px,13vw,180px);line-height:.85;color:var(--yellow)}
+.booking-quote blockquote p{font-size:clamp(15px,1.5vw,19px);line-height:1.75}
+.booking-quote blockquote .booking-quote-lead{font-family:var(--display);font-size:clamp(28px,4vw,56px);line-height:1.08;letter-spacing:-.04em;color:var(--yellow);margin-bottom:24px}
+.booking-quote figcaption{margin-top:28px;font-size:13px;font-weight:600;letter-spacing:.04em}
+@media(max-width:480px){.booking-quote{grid-template-columns:1fr;gap:0}.booking-quote-mark{height:60px}}
+
 .ep-release{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;margin-bottom:64px}
 .ep-release img{width:100%;height:auto;aspect-ratio:1;border:1px solid var(--ink)}
 .ep-release h3{font-family:var(--display);font-size:clamp(32px,5vw,72px);line-height:1;letter-spacing:-.05em;margin:16px 0 28px}
